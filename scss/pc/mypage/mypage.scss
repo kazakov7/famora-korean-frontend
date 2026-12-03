@@ -1,0 +1,154 @@
+@import '../../variables.scss';
+
+#pc-wrap {
+	.mypage-page {
+		padding-top: 18px;
+
+		.container {
+			display: grid;
+			grid-template-columns: 290px 1fr;
+			gap: 24px;
+			align-items: start;
+		}
+
+		.left-config {
+			@include glass-surface(0.6, 22px, 28px);
+			padding: 24px;
+			display: flex;
+			flex-direction: column;
+			gap: 20px;
+
+			.profile-box {
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				text-align: center;
+				gap: 10px;
+				padding-bottom: 18px;
+				border-bottom: 1px solid $glass-line;
+
+				strong {
+					font-size: 18px;
+					color: $ink;
+				}
+				span {
+					font-size: 13px;
+					color: $muted;
+				}
+				.points-badge {
+					padding: 5px 14px;
+					border-radius: 999px;
+					background: rgba(215, 245, 233, 0.78);
+					color: $brand;
+					font-weight: 700;
+					font-size: 12px;
+				}
+			}
+
+			.menu-list {
+				display: flex;
+				flex-direction: column;
+				gap: 6px;
+
+				.menu-item {
+					padding: 12px 14px;
+					border-radius: 16px;
+					display: flex;
+					align-items: center;
+					gap: 10px;
+					font-size: 14px;
+					font-weight: 600;
+					color: $muted;
+					cursor: pointer;
+
+					&:hover {
+						background: rgba(255, 255, 255, 0.68);
+						color: $ink;
+					}
+					&.active {
+						background: $brand;
+						color: #ffffff;
+					}
+				}
+			}
+		}
+
+		.main-config {
+			@include glass-surface(0.6, 22px, 28px);
+			padding: 28px 32px;
+			display: flex;
+			flex-direction: column;
+			gap: 22px;
+
+			.config-header {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				padding-bottom: 16px;
+				border-bottom: 1px solid $glass-line;
+
+				h2 {
+					font-size: 22px;
+					font-weight: 800;
+					color: $ink;
+				}
+			}
+
+			.form-grid {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 16px;
+
+				.input-box {
+					display: flex;
+					flex-direction: column;
+					gap: 6px;
+
+					label {
+						font-size: 13px;
+						font-weight: 700;
+						color: $muted;
+					}
+					input,
+					textarea {
+						@include glass-surface(0.76, 12px, 14px);
+						padding: 12px 14px;
+						font-size: 14px;
+						color: $ink;
+						outline: none;
+					}
+				}
+			}
+
+			.history-list {
+				display: flex;
+				flex-direction: column;
+				gap: 12px;
+
+				.history-card {
+					@include glass-surface(0.58, 16px, 20px);
+					padding: 18px 20px;
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					gap: 16px;
+
+					.meta {
+						display: flex;
+						flex-direction: column;
+						gap: 4px;
+
+						strong {
+							font-size: 16px;
+							color: $ink;
+						}
+						span {
+							font-size: 13px;
+							color: $muted;
+						}
+					}
+				}
+			}
+		}
+	}
+}

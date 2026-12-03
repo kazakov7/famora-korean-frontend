@@ -1,18 +1,20 @@
-import { ApolloClient, ApolloLink, HttpLink, Observable } from '@apollo/client';
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
-import { ErrorLink } from '@apollo/client/link/error';
-import { createCache } from './store';
+import { useMemo } from 'react';
+import { ApolloClient, ApolloLink, HttpLink, InMemoryCache, NormalizedCacheObject, Observable, from } from '@apollo/client';
+import { onError } from '@apollo/client/link/error';
+import { apiUnavailableVar } from './store';
 
-export function needsLogin(error: unknown) {
-	return (
-		CombinedGraphQLErrors.is(error) &&
-		error.errors.some((item) => item.extensions?.code === 'UNAUTHENTICATED' || item.message === 'Sign in to continue')
+let apolloClient: ApolloClient<NormalizedCacheObject> | undefined;
+let refreshRequest: Promise<boolean> | null = null;
+
+export function isUnauthenticatedError(error: any): boolean {
+	const gqlErrors = error?.graphQLErrors ?? error?.errors ?? [];
+	return gqlErrors.some(
+		(item: any) =>
+			item?.extensions?.code === 'UNAUTHENTICATED' || item?.message === 'Sign in to continue',
 	);
 }
 
-let refreshRequest: Promise<boolean> | null = null;
-
-function refresh() {
+function refreshSession(): Promise<boolean> {
 	refreshRequest ??= fetch('/api/graphql', {
 		method: 'POST',
 		credentials: 'include',
@@ -22,7 +24,7 @@ function refresh() {
 		.then(async (response) => {
 			if (!response.ok) return false;
 			const body = await response.json();
-			return body.data?.refreshSession === true;
+			return body?.data?.refreshSession === true;
 		})
 		.catch(() => false)
 		.finally(() => {
@@ -31,27 +33,81 @@ function refresh() {
 	return refreshRequest;
 }
 
-export function createApollo() {
-	const refreshLink = new ErrorLink(({ error, forward, operation }) => {
-		if (!needsLogin(error) || operation.getContext().skipRefresh || typeof window === 'undefined') return;
+function createIsomorphicLink(): ApolloLink {
+	const httpLink = new HttpLink({
+		uri: typeof window === 'undefined' ? `${process.env.QUIZ_API_URL || 'http://localhost:4000'}/graphql` : '/api/graphql',
+		credentials: 'include',
+	});
+
+	if (typeof window === 'undefined') {
+		return httpLink;
+	}
+
+	const errorLink = onError(({ graphQLErrors, networkError, operation, forward }) => {
+		if (networkError) {
+			apiUnavailableVar(true);
+		}
+		const unauthenticated = Boolean(
+			graphQLErrors?.some(
+				(err) => err?.extensions?.code === 'UNAUTHENTICATED' || err?.message === 'Sign in to continue',
+			),
+		);
+		if (!unauthenticated || operation.getContext()?.skipRefresh || operation.operationName === 'RefreshSession') {
+			return;
+		}
 		return new Observable((observer) => {
 			let stopped = false;
-			let subscription: { unsubscribe: () => void } | undefined;
-			void refresh().then((valid) => {
+			let sub: { unsubscribe: () => void } | undefined;
+			void refreshSession().then((ok) => {
 				if (stopped) return;
-				if (!valid) observer.error(error);
-				else subscription = forward(operation).subscribe(observer);
+				if (!ok) {
+					observer.error(graphQLErrors?.[0] ?? new Error('Sign in to continue'));
+				} else {
+					sub = forward(operation).subscribe({
+						next: (result) => observer.next(result),
+						error: (err) => observer.error(err),
+						complete: () => observer.complete(),
+					});
+				}
 			});
 			return () => {
 				stopped = true;
-				subscription?.unsubscribe();
+				sub?.unsubscribe();
 			};
 		});
 	});
+
+	return from([errorLink, httpLink]);
+}
+
+function createApolloClient() {
 	return new ApolloClient({
 		ssrMode: typeof window === 'undefined',
-		cache: createCache(),
-		link: ApolloLink.from([refreshLink, new HttpLink({ uri: '/api/graphql', credentials: 'include' })]),
-		defaultOptions: { watchQuery: { notifyOnNetworkStatusChange: true } },
+		link: createIsomorphicLink(),
+		cache: new InMemoryCache({
+			typePolicies: {
+				ExamOverview: { keyFields: ['id'] },
+				Member: { keyFields: ['id'] },
+				Menu: { keyFields: ['id'] },
+				VocabularyWord: { keyFields: ['id'] },
+			},
+		}),
+		defaultOptions: {
+			watchQuery: { notifyOnNetworkStatusChange: true },
+		},
 	});
+}
+
+export function initializeApollo(initialState: NormalizedCacheObject | null = null) {
+	const _apolloClient = apolloClient ?? createApolloClient();
+	if (initialState) {
+		_apolloClient.cache.restore(initialState);
+	}
+	if (typeof window === 'undefined') return _apolloClient;
+	if (!apolloClient) apolloClient = _apolloClient;
+	return _apolloClient;
+}
+
+export function useApollo(initialState: NormalizedCacheObject | null = null) {
+	return useMemo(() => initializeApollo(initialState), [initialState]);
 }

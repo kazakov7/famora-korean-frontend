@@ -1,5 +1,9 @@
 import { gql } from '@apollo/client';
 
+/**************************
+ *         ADMIN          *
+ *************************/
+
 export const GET_ADMIN_MENUS = gql`
 	query GetAdminMenus {
 		getAdminMenus {
@@ -132,27 +136,6 @@ export const GET_ADMIN_MEDIA = gql`
 				durationMs
 				url
 			}
-		}
-	}
-`;
-
-export const GET_EXAM_LANGUAGES = gql`
-	query GetExamLanguages {
-		getExamLanguages {
-			code
-			name
-			active
-		}
-	}
-`;
-
-export const GET_EXAM_FAMILIES = gql`
-	query GetExamFamilies($code: String!) {
-		getExamFamilies(languageCode: $code) {
-			id
-			languageCode
-			key
-			name
 		}
 	}
 `;

@@ -1,5 +1,9 @@
 import { gql } from '@apollo/client';
 
+/**************************
+ *         ADMIN          *
+ *************************/
+
 export const SAVE_MENU = gql`
 	mutation SaveMenu($input: MenuInput!) {
 		saveMenu(input: $input) {
@@ -69,8 +73,8 @@ export const ARCHIVE_EXAM = gql`
 `;
 
 export const CREATE_EXAM_DRAFT = gql`
-	mutation CreateExamDraft($id: ID!) {
-		createExamDraft(examId: $id) {
+	mutation CreateExamDraft($examId: ID!) {
+		createExamDraft(examId: $examId) {
 			id
 			number
 			title
@@ -211,55 +215,55 @@ export const SET_EXAM_MENU = gql`
 `;
 
 export const REMOVE_EXAM_MENU = gql`
-	mutation RemoveExamMenu($exam: ID!, $menu: ID!) {
-		removeExamMenu(examId: $exam, menuId: $menu)
+	mutation RemoveExamMenu($examId: ID!, $menuId: ID!) {
+		removeExamMenu(examId: $examId, menuId: $menuId)
 	}
 `;
 
 export const SAVE_EXAM_VARIANT = gql`
-	mutation SaveExamVariant($parent: ID!, $id: ID, $input: VariantInput!) {
-		saveExamVariant(versionId: $parent, id: $id, input: $input)
+	mutation SaveExamVariant($versionId: ID!, $id: ID, $input: VariantInput!) {
+		saveExamVariant(versionId: $versionId, id: $id, input: $input)
 	}
 `;
 
 export const DELETE_EXAM_VARIANT = gql`
-	mutation DeleteExamVariant($parent: ID!, $id: ID!) {
-		deleteExamVariant(versionId: $parent, id: $id)
+	mutation DeleteExamVariant($versionId: ID!, $id: ID!) {
+		deleteExamVariant(versionId: $versionId, id: $id)
 	}
 `;
 
 export const SAVE_EXAM_SECTION = gql`
-	mutation SaveExamSection($parent: ID!, $id: ID, $input: SectionInput!) {
-		saveExamSection(variantId: $parent, id: $id, input: $input)
+	mutation SaveExamSection($variantId: ID!, $id: ID, $input: SectionInput!) {
+		saveExamSection(variantId: $variantId, id: $id, input: $input)
 	}
 `;
 
 export const DELETE_EXAM_SECTION = gql`
-	mutation DeleteExamSection($parent: ID!, $id: ID!) {
-		deleteExamSection(variantId: $parent, id: $id)
+	mutation DeleteExamSection($variantId: ID!, $id: ID!) {
+		deleteExamSection(variantId: $variantId, id: $id)
 	}
 `;
 
 export const SAVE_QUESTION_GROUP = gql`
-	mutation SaveQuestionGroup($parent: ID!, $id: ID, $input: QuestionGroupInput!) {
-		saveQuestionGroup(sectionId: $parent, id: $id, input: $input)
+	mutation SaveQuestionGroup($sectionId: ID!, $id: ID, $input: QuestionGroupInput!) {
+		saveQuestionGroup(sectionId: $sectionId, id: $id, input: $input)
 	}
 `;
 
 export const DELETE_QUESTION_GROUP = gql`
-	mutation DeleteQuestionGroup($parent: ID!, $id: ID!) {
-		deleteQuestionGroup(sectionId: $parent, id: $id)
+	mutation DeleteQuestionGroup($sectionId: ID!, $id: ID!) {
+		deleteQuestionGroup(sectionId: $sectionId, id: $id)
 	}
 `;
 
 export const SAVE_QUESTION = gql`
-	mutation SaveQuestion($parent: ID!, $id: ID, $input: QuestionInput!) {
-		saveQuestion(sectionId: $parent, id: $id, input: $input)
+	mutation SaveQuestion($sectionId: ID!, $id: ID, $input: QuestionInput!) {
+		saveQuestion(sectionId: $sectionId, id: $id, input: $input)
 	}
 `;
 
 export const DELETE_QUESTION = gql`
-	mutation DeleteQuestion($parent: ID!, $id: ID!) {
-		deleteQuestion(sectionId: $parent, id: $id)
+	mutation DeleteQuestion($sectionId: ID!, $id: ID!) {
+		deleteQuestion(sectionId: $sectionId, id: $id)
 	}
 `;

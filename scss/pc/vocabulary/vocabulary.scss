@@ -1,0 +1,85 @@
+@import '../../variables.scss';
+
+#pc-wrap {
+	.vocabulary-page {
+		padding-top: 18px;
+
+		.container {
+			flex-direction: column;
+			gap: 24px;
+		}
+
+		.collections-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 20px;
+
+			.collection-card {
+				@include glass-surface(0.58, 22px, 26px);
+				padding: 24px;
+				display: flex;
+				flex-direction: column;
+				gap: 14px;
+
+				h3 {
+					font-size: 20px;
+					font-weight: 800;
+					color: $ink;
+				}
+
+				.unit-links {
+					display: flex;
+					flex-direction: column;
+					gap: 8px;
+
+					.unit-pill {
+						@include glass-surface(0.55, 12px, 14px);
+						padding: 10px 14px;
+						display: flex;
+						align-items: center;
+						justify-content: space-between;
+						font-size: 14px;
+						font-weight: 600;
+						color: $ink;
+						cursor: pointer;
+
+						&:hover {
+							background: rgba(215, 245, 233, 0.72);
+						}
+					}
+				}
+			}
+		}
+
+		.words-grid {
+			display: grid;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			gap: 16px;
+
+			.word-card {
+				@include glass-surface(0.6, 20px, 22px);
+				padding: 18px 22px;
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 14px;
+
+				.word-main {
+					display: flex;
+					flex-direction: column;
+					gap: 4px;
+
+					strong {
+						font-size: 20px;
+						font-weight: 800;
+						color: $ink;
+					}
+					span {
+						font-size: 14px;
+						color: $muted;
+					}
+				}
+			}
+		}
+	}
+}

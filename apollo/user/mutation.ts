@@ -1,14 +1,8 @@
 import { gql } from '@apollo/client';
 
-export const SAVE_VOCABULARY_UNIT_WORD = gql`
-	mutation SaveVocabularyUnitWord($id: ID!) {
-		saveVocabularyUnitWord(id: $id) {
-			id
-			term
-			translation
-		}
-	}
-`;
+/**************************
+ *          AUTH          *
+ *************************/
 
 export const LOGIN = gql`
 	mutation Login($input: NicknameLoginInput!) {
@@ -25,6 +19,12 @@ export const SIGNUP = gql`
 export const LOGOUT = gql`
 	mutation Logout {
 		logout
+	}
+`;
+
+export const REFRESH_SESSION = gql`
+	mutation RefreshSession {
+		refreshSession
 	}
 `;
 
@@ -64,6 +64,10 @@ export const SET_FIRST_PASSWORD = gql`
 	}
 `;
 
+/**************************
+ *         MEMBER         *
+ *************************/
+
 export const UPDATE_MEMBER = gql`
 	mutation UpdateMember($input: UpdateMemberInput!) {
 		updateMember(input: $input) {
@@ -85,66 +89,75 @@ export const UPDATE_MEMBER = gql`
 	}
 `;
 
+/**************************
+ *        ATTEMPTS        *
+ *************************/
+
+const ATTEMPT_VIEW_MUTATION_FIELDS = `
+	id
+	examId
+	examSlug
+	dailyPractice
+	title
+	versionId
+	variantId
+	variantLabel
+	mode
+	status
+	deadlineAt
+	serverNow
+	remainingMs
+	elapsedMs
+	createdAt
+	completedAt
+	reason
+	score
+	maxScore
+	points
+	currentQuestionId
+	sections {
+		kind
+		title
+		instructions
+		groups {
+			id
+			passage
+			imageUrl
+			hasAudio
+			audioMaxPlays
+			audioUrl
+			audioStartMs
+			audioEndMs
+			plays
+			positionMs
+		}
+		questions {
+			id
+			kind
+			prompt
+			imageUrl
+			groupId
+			selectedChoiceId
+			answerText
+			choices {
+				id
+				text
+				imageUrl
+			}
+		}
+	}
+`;
+
 export const RECORD_EXAM_OPEN = gql`
-	mutation RecordExamOpen($id: ID!) {
-		recordExamOpen(examId: $id)
+	mutation RecordExamOpen($examId: ID!) {
+		recordExamOpen(examId: $examId)
 	}
 `;
 
 export const START_ATTEMPT = gql`
 	mutation StartAttempt($input: StartAttemptInput!) {
 		startAttempt(input: $input) {
-			id
-			examId
-			examSlug
-			title
-			versionId
-			variantId
-			variantLabel
-			mode
-			status
-			deadlineAt
-			serverNow
-			remainingMs
-			elapsedMs
-			createdAt
-			completedAt
-			reason
-			score
-			maxScore
-			points
-			currentQuestionId
-			sections {
-				kind
-				title
-				instructions
-				groups {
-					id
-					passage
-					imageUrl
-					hasAudio
-					audioMaxPlays
-					audioUrl
-					audioStartMs
-					audioEndMs
-					plays
-					positionMs
-				}
-				questions {
-					id
-					kind
-					prompt
-					imageUrl
-					groupId
-					selectedChoiceId
-					answerText
-					choices {
-						id
-						text
-						imageUrl
-					}
-				}
-			}
+			${ATTEMPT_VIEW_MUTATION_FIELDS}
 		}
 	}
 `;
@@ -164,57 +177,7 @@ export const SAVE_ATTEMPT_ANSWER = gql`
 export const PAUSE_ATTEMPT = gql`
 	mutation PauseAttempt($id: ID!) {
 		pauseAttempt(id: $id) {
-			id
-			examId
-			examSlug
-			title
-			versionId
-			variantId
-			variantLabel
-			mode
-			status
-			deadlineAt
-			serverNow
-			remainingMs
-			elapsedMs
-			createdAt
-			completedAt
-			reason
-			score
-			maxScore
-			points
-			currentQuestionId
-			sections {
-				kind
-				title
-				instructions
-				groups {
-					id
-					passage
-					imageUrl
-					hasAudio
-					audioMaxPlays
-					audioUrl
-					audioStartMs
-					audioEndMs
-					plays
-					positionMs
-				}
-				questions {
-					id
-					kind
-					prompt
-					imageUrl
-					groupId
-					selectedChoiceId
-					answerText
-					choices {
-						id
-						text
-						imageUrl
-					}
-				}
-			}
+			${ATTEMPT_VIEW_MUTATION_FIELDS}
 		}
 	}
 `;
@@ -222,57 +185,7 @@ export const PAUSE_ATTEMPT = gql`
 export const RESUME_ATTEMPT = gql`
 	mutation ResumeAttempt($id: ID!) {
 		resumeAttempt(id: $id) {
-			id
-			examId
-			examSlug
-			title
-			versionId
-			variantId
-			variantLabel
-			mode
-			status
-			deadlineAt
-			serverNow
-			remainingMs
-			elapsedMs
-			createdAt
-			completedAt
-			reason
-			score
-			maxScore
-			points
-			currentQuestionId
-			sections {
-				kind
-				title
-				instructions
-				groups {
-					id
-					passage
-					imageUrl
-					hasAudio
-					audioMaxPlays
-					audioUrl
-					audioStartMs
-					audioEndMs
-					plays
-					positionMs
-				}
-				questions {
-					id
-					kind
-					prompt
-					imageUrl
-					groupId
-					selectedChoiceId
-					answerText
-					choices {
-						id
-						text
-						imageUrl
-					}
-				}
-			}
+			${ATTEMPT_VIEW_MUTATION_FIELDS}
 		}
 	}
 `;
@@ -280,57 +193,7 @@ export const RESUME_ATTEMPT = gql`
 export const SUBMIT_ATTEMPT = gql`
 	mutation SubmitAttempt($id: ID!) {
 		submitAttempt(id: $id) {
-			id
-			examId
-			examSlug
-			title
-			versionId
-			variantId
-			variantLabel
-			mode
-			status
-			deadlineAt
-			serverNow
-			remainingMs
-			elapsedMs
-			createdAt
-			completedAt
-			reason
-			score
-			maxScore
-			points
-			currentQuestionId
-			sections {
-				kind
-				title
-				instructions
-				groups {
-					id
-					passage
-					imageUrl
-					hasAudio
-					audioMaxPlays
-					audioUrl
-					audioStartMs
-					audioEndMs
-					plays
-					positionMs
-				}
-				questions {
-					id
-					kind
-					prompt
-					imageUrl
-					groupId
-					selectedChoiceId
-					answerText
-					choices {
-						id
-						text
-						imageUrl
-					}
-				}
-			}
+			${ATTEMPT_VIEW_MUTATION_FIELDS}
 			sectionResults {
 				section
 				correct
@@ -385,6 +248,23 @@ export const SAVE_ATTEMPT_AUDIO = gql`
 	}
 `;
 
+/**************************
+ *       VOCABULARY       *
+ *************************/
+
+export const SAVE_VOCABULARY_UNIT_WORD = gql`
+	mutation SaveVocabularyUnitWord($id: ID!) {
+		saveVocabularyUnitWord(id: $id) {
+			id
+			languageCode
+			term
+			translation
+			note
+			createdAt
+		}
+	}
+`;
+
 export const SAVE_VOCABULARY_WORD = gql`
 	mutation SaveVocabularyWord($input: SaveVocabularyInput!) {
 		saveVocabularyWord(input: $input) {
@@ -428,6 +308,10 @@ export const UPDATE_VOCABULARY_WORD = gql`
 		}
 	}
 `;
+
+/**************************
+ *         MEDIA          *
+ *************************/
 
 export const CREATE_MEDIA_UPLOAD = gql`
 	mutation CreateMediaUpload($input: MediaUploadInput!) {

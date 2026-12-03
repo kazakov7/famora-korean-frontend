@@ -1,0 +1,36 @@
+@import '../../variables.scss';
+
+#pc-wrap.admin {
+	.admin-drawer-paper {
+		@include glass-surface(0.68, 22px, 0);
+		border-right: 1px solid $glass-border;
+	}
+
+	#bunker {
+		padding: 96px 32px 48px;
+		min-height: 100vh;
+
+		.admin-panel {
+			@include glass-surface(0.62, 22px, 24px);
+			padding: 24px 28px;
+			display: flex;
+			flex-direction: column;
+			gap: 20px;
+		}
+
+		.admin-grid {
+			display: grid;
+			grid-template-columns: repeat(3, minmax(0, 1fr));
+			gap: 18px;
+		}
+
+		.admin-row-card {
+			@include glass-surface(0.58, 16px, 18px);
+			padding: 16px 20px;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 14px;
+		}
+	}
+}
