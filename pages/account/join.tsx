@@ -15,7 +15,6 @@ import {
 } from '../../apollo/user/mutation';
 import { extractGraphqlError, safeReturnTo } from '../../libs/utils';
 import { sweetMixinErrorAlert, sweetMixinSuccessAlert } from '../../libs/sweetAlert';
-import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -26,7 +25,6 @@ export const getStaticProps = async ({ locale }: any) => ({
 const Join: NextPage = () => {
 	const router = useRouter();
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 	const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
 	const [nick, setNick] = useState('');
 	const [fullName, setFullName] = useState('');
@@ -290,10 +288,6 @@ const Join: NextPage = () => {
 			)}
 		</Stack>
 	);
-
-	if (device === 'mobile') {
-		return <Box className={'mobile-glass-card'}>{authCard}</Box>;
-	}
 
 	return (
 		<Stack className={'join-page'}>

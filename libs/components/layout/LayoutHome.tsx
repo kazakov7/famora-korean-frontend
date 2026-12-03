@@ -5,46 +5,15 @@ import Top from '../Top';
 import Footer from '../Footer';
 import HeroShowcase from '../homepage/HeroShowcase';
 import { AmbientMotionBackdrop } from '../common/GlassMotion';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { hydrateSession } from '../../auth';
 
 const withLayoutMain = (Component: any) => {
 	return (props: any) => {
-		const device = useDeviceDetect();
 
 		/** LIFECYCLES **/
 		useEffect(() => {
 			void hydrateSession();
 		}, []);
-
-		if (device === 'mobile') {
-			return (
-				<>
-					<Head>
-						<title>FAMORA Korean · TOPIK & Koreys tili</title>
-						<meta name={'title'} content={'FAMORA Korean'} />
-					</Head>
-					<Stack id={'mobile-wrap'} className={'ambient-canvas'}>
-						<AmbientMotionBackdrop />
-						<Stack id={'top'}>
-							<Top />
-						</Stack>
-
-						<Stack className={'mobile-hero'}>
-							<HeroShowcase mobile />
-						</Stack>
-
-						<Stack id={'main'}>
-							<Component {...props} />
-						</Stack>
-
-						<Stack id={'footer'}>
-							<Footer />
-						</Stack>
-					</Stack>
-				</>
-			);
-		}
 
 		return (
 			<>
@@ -52,10 +21,14 @@ const withLayoutMain = (Component: any) => {
 					<title>FAMORA Korean · TOPIK & Koreys tili</title>
 					<meta name={'title'} content={'FAMORA Korean'} />
 				</Head>
-				<Stack id={'pc-wrap'} className={'ambient-canvas'}>
+				<Stack id={'site-wrap'} className={'ambient-canvas'}>
 					<AmbientMotionBackdrop />
 					<Stack id={'top'}>
 						<Top />
+					</Stack>
+
+					<Stack className={'mobile-hero'}>
+						<HeroShowcase mobile />
 					</Stack>
 
 					<Stack className={'header-main'}>

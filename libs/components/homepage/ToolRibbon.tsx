@@ -8,12 +8,10 @@ import HeadphonesRoundedIcon from '@mui/icons-material/HeadphonesRounded';
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded';
 import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
 import TranslateRoundedIcon from '@mui/icons-material/TranslateRounded';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { MotionReveal } from '../common/GlassMotion';
 
 const ToolRibbon = () => {
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 	const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
 
 	const tools = [
@@ -23,34 +21,6 @@ const ToolRibbon = () => {
 		{ label: `${t('writing')} · 쓰기`, href: '/mock-exam', icon: <EditNoteRoundedIcon /> },
 		{ label: `${t('vocabularyLibrary')} · 어휘`, href: '/vocabulary', icon: <TranslateRoundedIcon /> },
 	];
-
-	if (device === 'mobile') {
-		return (
-			<Box component={'div'} sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 0.5 }}>
-				{tools.map((item) => (
-					<Link
-						key={item.href + item.label}
-						href={item.href}
-						style={{
-							flexShrink: 0,
-							padding: '9px 14px',
-							borderRadius: 999,
-							background: 'rgba(255,255,255,0.62)',
-							border: '1px solid rgba(255,255,255,0.88)',
-							display: 'inline-flex',
-							alignItems: 'center',
-							gap: 6,
-							fontSize: 13,
-							fontWeight: 600,
-						}}
-					>
-						{item.icon}
-						<span>{item.label}</span>
-					</Link>
-				))}
-			</Box>
-		);
-	}
 
 	return (
 		<Box component={'section'} className={'container'}>

@@ -12,12 +12,10 @@ import { GET_EXAM_CATALOG } from '../../../apollo/user/query';
 import type { Page } from '../../types/common';
 import type { ExamOverview } from '../../types/exam/exam';
 import ExamCard from '../common/ExamCard';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { MotionReveal } from '../common/GlassMotion';
 
 const FeaturedExams = () => {
 	const { t } = useTranslation('common');
-	const device = useDeviceDetect();
 
 	/** APOLLO REQUESTS **/
 	const { data, loading } = useQuery<{ getExamCatalog: Page<ExamOverview> }>(GET_EXAM_CATALOG, {
@@ -26,30 +24,6 @@ const FeaturedExams = () => {
 	});
 
 	const exams = data?.getExamCatalog?.list ?? [];
-
-	if (device === 'mobile') {
-		return (
-			<Stack spacing={1.5}>
-				<Stack direction="row" justifyContent="space-between" alignItems="center">
-					<h2 style={{ fontSize: 22, fontWeight: 800 }}>{t('featured')}</h2>
-					<Link href={'/catalog'} style={{ fontSize: 13, fontWeight: 700, color: '#155B42' }}>
-						{t('viewAll')}
-					</Link>
-				</Stack>
-				{loading && exams.length === 0 ? (
-					<Skeleton variant="rounded" height={140} />
-				) : exams.length === 0 ? (
-					<Box className={'mobile-glass-card'}>{t('noExams')}</Box>
-				) : (
-					<Stack spacing={1.5}>
-						{exams.slice(0, 4).map((exam) => (
-							<ExamCard key={exam.id} exam={exam} />
-						))}
-					</Stack>
-				)}
-			</Stack>
-		);
-	}
 
 	return (
 		<Stack className={'featured-exams-section'}>
@@ -92,7 +66,8 @@ const FeaturedExams = () => {
 					<MotionReveal delay={0.1}>
 						<Swiper
 							style={{ width: '100%', padding: '8px 4px 18px' }}
-							slidesPerView={3}
+							slidesPerView={1}
+							breakpoints={{ 600: { slidesPerView: 2 }, 1024: { slidesPerView: 3 } }}
 							spaceBetween={20}
 							modules={[Navigation]}
 							navigation={{

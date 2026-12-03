@@ -11,7 +11,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const MockExamPage: NextPage = () => {
-	return <CatalogBoard initialMenuSlug="mock-exam" fixedKind={ExamKind.MOCK} showSubmenus={false} />;
+	return <CatalogBoard initialMenuSlug="mock-exam" initialSubmenuSlug="topik-i-mock" fixedKind={ExamKind.MOCK} />;
 };
 
 export default withLayoutBasic(MockExamPage);

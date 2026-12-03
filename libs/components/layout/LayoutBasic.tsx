@@ -6,14 +6,12 @@ import { Box, Stack } from '@mui/material';
 import Top from '../Top';
 import Footer from '../Footer';
 import { AmbientMotionBackdrop } from '../common/GlassMotion';
-import useDeviceDetect from '../../hooks/useDeviceDetect';
 import { hydrateSession } from '../../auth';
 
 const withLayoutBasic = (Component: any) => {
 	return (props: any) => {
 		const router = useRouter();
 		const { t } = useTranslation('common');
-		const device = useDeviceDetect();
 
 		/** LIFECYCLES **/
 		useEffect(() => {
@@ -27,6 +25,13 @@ const withLayoutBasic = (Component: any) => {
 					eyebrow: t('heroTag'),
 					title: t('topik'),
 					desc: t('optionsBody'),
+				};
+			}
+			if (path === '/eps-topik') {
+				return {
+					eyebrow: t('practice'),
+					title: 'EPS-TOPIK',
+					desc: t('epsTopikInfo'),
 				};
 			}
 			if (path.startsWith('/mock-exam')) {
@@ -81,34 +86,12 @@ const withLayoutBasic = (Component: any) => {
 			return null;
 		}, [router.pathname, t]);
 
-		if (device === 'mobile') {
-			return (
-				<>
-					<Head>
-						<title>{headerInfo ? `${headerInfo.title} · FAMORA Korean` : 'FAMORA Korean'}</title>
-					</Head>
-					<Stack id={'mobile-wrap'} className={'ambient-canvas'}>
-						<AmbientMotionBackdrop />
-						<Stack id={'top'}>
-							<Top />
-						</Stack>
-						<Stack id={'main'} className={'mobile-page'}>
-							<Component {...props} />
-						</Stack>
-						<Stack id={'footer'}>
-							<Footer />
-						</Stack>
-					</Stack>
-				</>
-			);
-		}
-
 		return (
 			<>
 				<Head>
 					<title>{headerInfo ? `${headerInfo.title} · FAMORA Korean` : 'FAMORA Korean'}</title>
 				</Head>
-				<Stack id={'pc-wrap'} className={'ambient-canvas'}>
+				<Stack id={'site-wrap'} className={'ambient-canvas'}>
 					<AmbientMotionBackdrop />
 					<Stack id={'top'}>
 						<Top />

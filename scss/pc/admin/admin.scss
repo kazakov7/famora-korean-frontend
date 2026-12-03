@@ -34,3 +34,22 @@
 		}
 	}
 }
+
+@media (max-width: 899px) {
+	#pc-wrap.admin #bunker {
+		padding: 76px 14px 32px;
+		overflow-wrap: anywhere;
+
+		.admin-panel {
+			padding: 16px;
+		}
+
+		.admin-grid {
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+		}
+
+		.admin-row-card {
+			flex-wrap: wrap;
+		}
+	}
+}

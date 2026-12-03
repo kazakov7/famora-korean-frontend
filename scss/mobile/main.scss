@@ -1,24 +1,27 @@
 @import '../variables.scss';
 
-#mobile-wrap {
+#site-wrap {
 	.mobile-top {
-		position: sticky;
-		top: 10px;
-		z-index: 90;
-		padding: 0 14px;
 
 		.mobile-nav-bar {
 			@include glass-surface(0.68, 20px, 999px);
-			padding: 10px 14px;
+			padding: 8px clamp(8px, 3vw, 14px);
 			display: flex;
 			flex-direction: row;
 			align-items: center;
 			justify-content: space-between;
 			gap: 10px;
 
+			> a {
+				min-width: 0;
+			}
+
 			img {
-				height: 32px;
+				display: block;
 				width: auto;
+				height: auto;
+				max-width: 100%;
+				max-height: 32px;
 			}
 
 			.mobile-nav-actions {
@@ -26,6 +29,7 @@
 				flex-direction: row;
 				align-items: center;
 				gap: 8px;
+				flex-shrink: 0;
 			}
 		}
 	}
@@ -58,18 +62,6 @@
 		}
 	}
 
-	.mobile-page {
-		padding: 16px 14px 48px;
-		display: flex;
-		flex-direction: column;
-		gap: 24px;
-	}
-
-	.mobile-glass-card {
-		@include glass-surface(0.6, 20px, 22px);
-		padding: 18px;
-	}
-
 	.mobile-footer {
 		padding: 0 14px 20px;
 
@@ -81,6 +73,254 @@
 			gap: 12px;
 			font-size: 13px;
 			color: $muted;
+		}
+	}
+}
+
+@media (min-width: 1241px) {
+	#site-wrap #top .mobile-top {
+		display: none;
+	}
+}
+
+@media (min-width: 901px) {
+	#site-wrap .mobile-hero,
+	#site-wrap #footer .mobile-footer {
+		display: none;
+	}
+}
+
+@media (max-width: 1240px) {
+	#site-wrap #top {
+		top: 10px;
+		padding: 0 14px;
+
+		.navbar {
+			display: none;
+		}
+	}
+}
+
+@media (max-width: 1023px) {
+	#site-wrap .home-page .featured-exams-section .exams-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+
+		> :nth-child(n + 3) {
+			display: none;
+		}
+	}
+}
+
+@media (max-width: 900px) {
+	#site-wrap {
+		overflow-wrap: anywhere;
+
+		.container {
+			width: calc(100% - 28px);
+			min-width: 0;
+		}
+
+		.header-main,
+		#footer .footer-container {
+			display: none;
+		}
+
+		#main {
+			padding-bottom: 44px;
+		}
+
+		#footer {
+			padding-bottom: 0;
+		}
+
+		.header-basic {
+			padding: 22px 0 8px;
+
+			.container .header-basic-card {
+				padding: 20px;
+			}
+		}
+
+		.home-page {
+			gap: 32px;
+
+			> .container > * {
+				width: 100%;
+				min-width: 0;
+			}
+
+			.tool-ribbon {
+				grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+				padding: 8px;
+
+				.tool-item {
+					justify-content: flex-start;
+					padding: 8px;
+				}
+
+				svg {
+					flex-shrink: 0;
+				}
+			}
+
+			.section-head {
+				flex-wrap: wrap;
+				gap: 12px;
+			}
+
+			.daily-practice-banner .daily-glass-card {
+				flex-wrap: wrap;
+				gap: 16px;
+				padding: 22px;
+			}
+
+			.vocab-collections-section .vocab-grid,
+			.top-learners-section .learners-grid {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 12px;
+			}
+		}
+
+		.catalog-page .catalog-grid,
+		.vocabulary-page .collections-grid {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.exam-detail-page .exam-hero-card,
+		.attempt-page .player-layout,
+		.mypage-page .container,
+		.join-page .main {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.catalog-page .filter-bar .search-controls {
+			flex-wrap: wrap;
+			width: 100%;
+
+			.search-field {
+				width: 100%;
+				min-width: 0;
+			}
+
+			input {
+				width: 100%;
+				flex: 1 1 160px;
+				min-width: 0;
+				max-width: 100%;
+			}
+		}
+
+		.attempt-page {
+			.player-topbar {
+				flex-wrap: wrap;
+				top: 72px;
+			}
+
+			.player-topbar .status-col,
+			.question-workspace .player-nav-row,
+			.player-layout .question-workspace .section-banner,
+			.player-layout .question-workspace .audio-control,
+			.player-layout .question-workspace .audio-left {
+				flex-wrap: wrap;
+				gap: 8px;
+			}
+
+			.player-layout .question-workspace {
+
+				.text-answer-area {
+					font-size: 16px;
+				}
+			}
+
+			.result-summary-card {
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+			}
+		}
+
+		.join-page .main .right {
+			display: none;
+		}
+	}
+}
+
+@media (max-width: 599px) {
+	#site-wrap {
+		.home-page .category-tracks-section .category-grid,
+		.home-page .featured-exams-section .exams-grid,
+		.home-page .vocab-collections-section .vocab-grid,
+		.home-page .top-learners-section .learners-grid,
+		.catalog-page .catalog-grid,
+		.vocabulary-page .collections-grid,
+		.vocabulary-page .words-grid,
+		.mypage-page .main-config .form-grid {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.home-page .featured-exams-section .exams-grid > :nth-child(n + 2) {
+			display: none;
+		}
+
+		.home-page .category-tracks-section .category-card {
+			min-height: 160px;
+		}
+
+		.exam-detail-page .exam-hero-card,
+		.vocabulary-page .collection-card,
+		.attempt-page .player-topbar,
+		.attempt-page .player-layout .question-workspace,
+		.attempt-page .result-summary-card,
+		.attempt-page .review-list .review-card,
+		.mypage-page .main-config,
+		.join-page .main .left,
+		.leaderboard-page .rank-table-card {
+			padding: 16px;
+		}
+
+		.attempt-page .player-topbar .status-col {
+			.timer-pill,
+			button {
+				padding-inline: 10px;
+			}
+
+			button {
+				font-size: 13px;
+			}
+
+			svg {
+				flex-shrink: 0;
+			}
+		}
+
+		.attempt-page .player-layout .question-workspace {
+			.group-box,
+			.audio-control,
+			.choices-list .choice-item {
+				padding: 12px;
+			}
+		}
+
+		.join-page .main {
+			min-height: 0;
+
+			.left .input-wrap input {
+				font-size: 16px;
+			}
+		}
+
+		.exam-card .exam-card-foot,
+		.mypage-page .main-config .history-card,
+		.join-page .main .left .action-row {
+			flex-wrap: wrap;
+		}
+
+		.leaderboard-page .rank-table-card .rank-row {
+			grid-template-columns: auto minmax(0, 1fr) auto;
+			gap: 8px;
+			padding: 10px;
+
+			.user-cell {
+				gap: 6px;
+			}
 		}
 	}
 }

@@ -2,6 +2,7 @@
   "brand": "Quiz",
   "home": "Bosh sahifa",
   "topik": "TOPIK",
+  "epsTopikInfo": "Koreyada ishlash uchun koreys tili sinovi. 20 ta o‘qish va 20 ta tinglash savoli, jami 50 daqiqa.",
   "mock": "Mock Exam",
   "vocabularyLibrary": "Vocabulary Test",
   "vocabularyPageTitle": "Lug‘atlarga asoslangan testlar",

@@ -3,14 +3,13 @@ import type { NextPage } from 'next';
 import { useRouter } from 'next/router';
 import { useReactiveVar } from '@apollo/client';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import { Box, Skeleton, Stack } from '@mui/material';
+import { Skeleton, Stack } from '@mui/material';
 import withLayoutBasic from '../../libs/components/layout/LayoutBasic';
 import MyMenu from '../../libs/components/mypage/MyMenu';
 import MyProfile from '../../libs/components/mypage/MyProfile';
 import MyAttempts from '../../libs/components/mypage/MyAttempts';
 import MyVocabulary from '../../libs/components/mypage/MyVocabulary';
 import { authCheckingVar, userVar } from '../../apollo/store';
-import useDeviceDetect from '../../libs/hooks/useDeviceDetect';
 
 export const getStaticProps = async ({ locale }: any) => ({
 	props: {
@@ -20,7 +19,6 @@ export const getStaticProps = async ({ locale }: any) => ({
 
 const MyPage: NextPage = () => {
 	const router = useRouter();
-	const device = useDeviceDetect();
 	const user = useReactiveVar(userVar);
 	const checking = useReactiveVar(authCheckingVar);
 
@@ -50,15 +48,6 @@ const MyPage: NextPage = () => {
 		) : (
 			<MyProfile />
 		);
-
-	if (device === 'mobile') {
-		return (
-			<Stack spacing={2}>
-				<MyMenu category={category} />
-				<Box className={'mobile-glass-card'}>{content}</Box>
-			</Stack>
-		);
-	}
 
 	return (
 		<Stack className={'mypage-page'}>

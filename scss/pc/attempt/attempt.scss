@@ -1,6 +1,6 @@
 @import '../../variables.scss';
 
-#pc-wrap {
+#site-wrap {
 	.attempt-page {
 		padding-top: 18px;
 
@@ -54,7 +54,7 @@
 
 		.player-layout {
 			display: grid;
-			grid-template-columns: 1fr 310px;
+			grid-template-columns: minmax(0, 1fr) 310px;
 			gap: 22px;
 			align-items: start;
 
@@ -149,6 +149,19 @@
 						&.selected {
 							background: rgba(215, 245, 233, 0.85);
 							border-color: $brand;
+						}
+
+						.choice-content {
+							flex: 1;
+							min-width: 0;
+
+							img {
+								display: block;
+								max-width: 100%;
+								max-height: 140px;
+								object-fit: contain;
+								border-radius: 10px;
+							}
 						}
 
 						.choice-index {

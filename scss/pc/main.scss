@@ -8,78 +8,78 @@
 @import './account/join.scss';
 @import './admin/admin.scss';
 
-#pc-wrap {
-	/** GLASS BUTTONS **/
-	.glass-btn-primary {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		height: 46px;
-		padding: 0 24px;
-		border-radius: 999px;
-		border: 1px solid rgba(255, 255, 255, 0.25);
-		background: linear-gradient(135deg, rgba(21, 91, 66, 0.94), rgba(16, 71, 50, 0.96));
-		color: #ffffff;
-		font-weight: 600;
-		font-size: 14px;
-		cursor: pointer;
-		box-shadow: 0 12px 28px rgba(21, 91, 66, 0.22);
-		transition: transform 0.2s ease, box-shadow 0.2s ease;
+/** GLASS BUTTONS **/
+.glass-btn-primary {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 46px;
+	padding: 0 24px;
+	border-radius: 999px;
+	border: 1px solid rgba(255, 255, 255, 0.25);
+	background: linear-gradient(135deg, rgba(21, 91, 66, 0.94), rgba(16, 71, 50, 0.96));
+	color: #ffffff;
+	font-weight: 600;
+	font-size: 14px;
+	cursor: pointer;
+	box-shadow: 0 12px 28px rgba(21, 91, 66, 0.22);
+	transition: transform 0.2s ease, box-shadow 0.2s ease;
 
-		&:hover {
-			transform: translateY(-2px);
-			box-shadow: 0 16px 34px rgba(21, 91, 66, 0.28);
-		}
-		&:disabled {
-			opacity: 0.55;
-			cursor: not-allowed;
-			transform: none;
-		}
+	&:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 16px 34px rgba(21, 91, 66, 0.28);
 	}
-
-	.glass-btn-soft {
-		@include glass-surface(0.58, 16px, 999px);
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
-		height: 46px;
-		padding: 0 22px;
-		color: $ink;
-		font-weight: 600;
-		font-size: 14px;
-		cursor: pointer;
-		transition: transform 0.2s ease, background 0.2s ease;
-
-		&:hover {
-			transform: translateY(-2px);
-			background: rgba(255, 255, 255, 0.82);
-		}
-		&:disabled {
-			opacity: 0.55;
-			cursor: not-allowed;
-			transform: none;
-		}
+	&:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+		transform: none;
 	}
+}
 
-	.glass-card {
-		@include glass-surface(0.56, 22px, 26px);
-		transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+.glass-btn-soft {
+	@include glass-surface(0.58, 16px, 999px);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	height: 46px;
+	padding: 0 22px;
+	color: $ink;
+	font-weight: 600;
+	font-size: 14px;
+	cursor: pointer;
+	transition: transform 0.2s ease, background 0.2s ease;
+
+	&:hover {
+		transform: translateY(-2px);
+		background: rgba(255, 255, 255, 0.82);
 	}
-
-	.glass-pill {
-		@include glass-surface(0.62, 14px, 999px);
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		padding: 7px 14px;
-		font-size: 12px;
-		font-weight: 700;
-		letter-spacing: 0.04em;
-		color: $brand;
+	&:disabled {
+		opacity: 0.55;
+		cursor: not-allowed;
+		transform: none;
 	}
+}
 
+.glass-card {
+	@include glass-surface(0.56, 22px, 26px);
+	transition: transform 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.glass-pill {
+	@include glass-surface(0.62, 14px, 999px);
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	padding: 7px 14px;
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	color: $brand;
+}
+
+#site-wrap {
 	/** NAVBAR **/
 	#top {
 		position: sticky;
@@ -133,12 +133,12 @@
 						display: flex;
 						flex-direction: row;
 						align-items: center;
-						gap: 6px;
+						gap: 4px;
 
 						.nav-link {
 							position: relative;
 							isolation: isolate;
-							padding: 9px 15px;
+							padding: 9px 8px;
 							border-radius: 999px;
 							font-size: 14px;
 							font-weight: 600;

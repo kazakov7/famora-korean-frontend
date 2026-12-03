@@ -13,7 +13,6 @@ import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettin
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import { userVar } from '../../apollo/store';
 import { logOut } from '../auth';
-import useDeviceDetect from '../hooks/useDeviceDetect';
 import { MemberRole } from '../enums/member.enum';
 import { formatterStr } from '../utils';
 
@@ -24,7 +23,6 @@ const locales = [
 ] as const;
 
 const Top = () => {
-	const device = useDeviceDetect();
 	const router = useRouter();
 	const { t } = useTranslation('common');
 	const user = useReactiveVar(userVar);
@@ -35,8 +33,18 @@ const Top = () => {
 	/** LIFECYCLES **/
 	useEffect(() => {
 		const onScroll = () => setScrolled(window.scrollY >= 24);
+		const compactNav = window.matchMedia('(max-width: 1240px)');
+		const closeMenus = () => {
+			setMenuAnchor(null);
+			setMobileDrawer(false);
+		};
+		onScroll();
 		window.addEventListener('scroll', onScroll, { passive: true });
-		return () => window.removeEventListener('scroll', onScroll);
+		compactNav.addEventListener('change', closeMenus);
+		return () => {
+			window.removeEventListener('scroll', onScroll);
+			compactNav.removeEventListener('change', closeMenus);
+		};
 	}, []);
 
 	/** HANDLERS **/
@@ -58,14 +66,15 @@ const Top = () => {
 	const navLinks = [
 		{ label: t('home'), href: '/', active: router.pathname === '/' },
 		{ label: t('topik'), href: '/topik', active: router.pathname.startsWith('/topik') },
+		{ label: 'EPS-TOPIK', href: '/eps-topik', active: router.pathname === '/eps-topik' },
 		{ label: t('mock'), href: '/mock-exam', active: router.pathname.startsWith('/mock-exam') },
 		{ label: t('vocabularyLibrary'), href: '/vocabulary', active: router.pathname.startsWith('/vocabulary') },
 		{ label: t('dailyPractice'), href: '/daily-practice', active: router.pathname.startsWith('/daily-practice') },
 		{ label: t('leaderboard'), href: '/leaderboard', active: router.pathname.startsWith('/leaderboard') },
 	];
 
-	if (device === 'mobile') {
-		return (
+	return (
+		<>
 			<Stack className={'mobile-top'}>
 				<Box component={'div'} className={'mobile-nav-bar'}>
 					<Link href={'/'}>
@@ -108,7 +117,7 @@ const Top = () => {
 					onClose={() => setMobileDrawer(false)}
 					PaperProps={{
 						sx: {
-							width: 280,
+							width: 'min(280px, 100vw)',
 							p: 2.5,
 							background: 'rgba(246, 250, 253, 0.92)',
 							backdropFilter: 'blur(24px)',
@@ -117,7 +126,7 @@ const Top = () => {
 				>
 					<Stack direction="row" alignItems="center" justifyContent="space-between" mb={2}>
 						<img src={'/img/famora-korean-logo-light.svg'} alt={'FAMORA Korean'} style={{ height: 32 }} />
-						<IconButton onClick={() => setMobileDrawer(false)}>
+						<IconButton onClick={() => setMobileDrawer(false)} aria-label={t('navClose')}>
 							<CloseIcon />
 						</IconButton>
 					</Stack>
@@ -180,162 +189,162 @@ const Top = () => {
 									color: '#fff',
 								}}
 							>
-								{t('login')} / {t('signup')}
+								{t('login')}
+							</Link>
+							<Link href={'/account/join?mode=signup'} onClick={() => setMobileDrawer(false)} className={'glass-btn-soft'}>
+								{t('signup')}
 							</Link>
 						</Stack>
 					)}
 				</Drawer>
 			</Stack>
-		);
-	}
+			<Stack className={'navbar'}>
+				<Stack className={`navbar-main ${scrolled ? 'scrolled' : ''}`}>
+					<Box component={'div'} className={'nav-inner'}>
+						<Link href={'/'}>
+							<Box component={'div'} className={'logo-box'}>
+								<img src={'/img/famora-korean-logo-light.svg'} alt={'FAMORA Korean'} />
+							</Box>
+						</Link>
 
-	return (
-		<Stack className={'navbar'}>
-			<Stack className={`navbar-main ${scrolled ? 'scrolled' : ''}`}>
-				<Box component={'div'} className={'nav-inner'}>
-					<Link href={'/'}>
-						<Box component={'div'} className={'logo-box'}>
-							<img src={'/img/famora-korean-logo-light.svg'} alt={'FAMORA Korean'} />
-						</Box>
-					</Link>
-
-					<Box component={'div'} className={'router-box'}>
-						{navLinks.map((link) => (
-							<Link key={link.href} href={link.href}>
-								<div className={`nav-link ${link.active ? 'active' : ''}`}>
-									{link.active && (
-										<motion.span
-											layoutId="nav-active-pill"
-											className={'nav-active-pill'}
-											transition={{ type: 'spring', stiffness: 360, damping: 30 }}
-										/>
-									)}
-									<span style={{ position: 'relative', zIndex: 1 }}>{link.label}</span>
-								</div>
-							</Link>
-						))}
-					</Box>
-
-					<Box component={'div'} className={'right-box'}>
-						<Box component={'div'} className={'lang-switch'} aria-label={t('language')}>
-							{locales.map((item) => {
-								const isCurrent = router.locale === item.code;
-								return (
-									<button
-										key={item.code}
-										type="button"
-										className={isCurrent ? 'active' : ''}
-										onClick={() => void changeLocaleHandler(item.code)}
-									>
-										{isCurrent && (
+						<Box component={'div'} className={'router-box'}>
+							{navLinks.map((link) => (
+								<Link key={link.href} href={link.href}>
+									<div className={`nav-link ${link.active ? 'active' : ''}`}>
+										{link.active && (
 											<motion.span
-												layoutId="lang-active-pill"
-												className={'lang-active-pill'}
-												transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+												layoutId="nav-active-pill"
+												className={'nav-active-pill'}
+												transition={{ type: 'spring', stiffness: 360, damping: 30 }}
 											/>
 										)}
-										<span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
-									</button>
-								);
-							})}
+										<span style={{ position: 'relative', zIndex: 1 }}>{link.label}</span>
+									</div>
+								</Link>
+							))}
 						</Box>
 
-						{user ? (
-							<>
-								<Box
-									component={'div'}
-									className={'user-chip'}
-									onClick={(e) => setMenuAnchor(e.currentTarget)}
-								>
-									<Avatar
-										src={user.memberImage || undefined}
-										sx={{ width: 32, height: 32, bgcolor: '#155B42', fontSize: 13, fontWeight: 700 }}
+						<Box component={'div'} className={'right-box'}>
+							<Box component={'div'} className={'lang-switch'} aria-label={t('language')}>
+								{locales.map((item) => {
+									const isCurrent = router.locale === item.code;
+									return (
+										<button
+											key={item.code}
+											type="button"
+											className={isCurrent ? 'active' : ''}
+											onClick={() => void changeLocaleHandler(item.code)}
+										>
+											{isCurrent && (
+												<motion.span
+													layoutId="lang-active-pill"
+													className={'lang-active-pill'}
+													transition={{ type: 'spring', stiffness: 380, damping: 30 }}
+												/>
+											)}
+											<span style={{ position: 'relative', zIndex: 1 }}>{item.label}</span>
+										</button>
+									);
+								})}
+							</Box>
+
+							{user ? (
+								<>
+									<Box
+										component={'div'}
+										className={'user-chip'}
+										onClick={(e) => setMenuAnchor(e.currentTarget)}
 									>
-										{user.memberNick?.slice(0, 1).toUpperCase()}
-									</Avatar>
-									<div className={'user-meta'}>
-										<strong>{user.memberNick}</strong>
-										<span>{formatterStr(user.memberPoints)} pts</span>
-									</div>
-								</Box>
-								<Menu
-									anchorEl={menuAnchor}
-									open={Boolean(menuAnchor)}
-									onClose={() => setMenuAnchor(null)}
-									PaperProps={{
-										sx: {
-											mt: 1.5,
-											minWidth: 210,
-											borderRadius: '18px',
-											background: 'rgba(255, 255, 255, 0.86)',
-											backdropFilter: 'blur(20px)',
-											border: '1px solid rgba(255, 255, 255, 0.9)',
-										},
-									}}
-								>
-									<Box sx={{ px: 2, py: 1 }}>
-										<Typography variant="subtitle2" fontWeight={700}>
-											{user.memberFullName}
-										</Typography>
-										<Typography variant="caption" color="text.secondary">
-											@{user.memberNick}
-										</Typography>
+										<Avatar
+											src={user.memberImage || undefined}
+											sx={{ width: 32, height: 32, bgcolor: '#155B42', fontSize: 13, fontWeight: 700 }}
+										>
+											{user.memberNick?.slice(0, 1).toUpperCase()}
+										</Avatar>
+										<div className={'user-meta'}>
+											<strong>{user.memberNick}</strong>
+											<span>{formatterStr(user.memberPoints)} pts</span>
+										</div>
 									</Box>
-									<Divider />
-									<MenuItem
-										onClick={() => {
-											setMenuAnchor(null);
-											void router.push('/mypage?category=profile');
+									<Menu
+										anchorEl={menuAnchor}
+										open={Boolean(menuAnchor)}
+										onClose={() => setMenuAnchor(null)}
+										PaperProps={{
+											sx: {
+												mt: 1.5,
+												minWidth: 210,
+												borderRadius: '18px',
+												background: 'rgba(255, 255, 255, 0.86)',
+												backdropFilter: 'blur(20px)',
+												border: '1px solid rgba(255, 255, 255, 0.9)',
+											},
 										}}
 									>
-										<PersonOutlineIcon fontSize="small" sx={{ mr: 1.2 }} />
-										{t('my')}
-									</MenuItem>
-									<MenuItem
-										onClick={() => {
-											setMenuAnchor(null);
-											void router.push('/mypage?category=vocabulary');
-										}}
-									>
-										<MenuBookOutlinedIcon fontSize="small" sx={{ mr: 1.2 }} />
-										{t('words')}
-									</MenuItem>
-									{user.role === MemberRole.ADMIN && (
+										<Box sx={{ px: 2, py: 1 }}>
+											<Typography variant="subtitle2" fontWeight={700}>
+												{user.memberFullName}
+											</Typography>
+											<Typography variant="caption" color="text.secondary">
+												@{user.memberNick}
+											</Typography>
+										</Box>
+										<Divider />
 										<MenuItem
 											onClick={() => {
 												setMenuAnchor(null);
-												void router.push('/_admin');
+												void router.push('/mypage?category=profile');
 											}}
 										>
-											<AdminPanelSettingsOutlinedIcon fontSize="small" sx={{ mr: 1.2 }} />
-											{t('admin')}
+											<PersonOutlineIcon fontSize="small" sx={{ mr: 1.2 }} />
+											{t('my')}
 										</MenuItem>
-									)}
-									<Divider />
-									<MenuItem onClick={() => void logoutHandler()} sx={{ color: '#ad282c' }}>
-										<LogoutIcon fontSize="small" sx={{ mr: 1.2 }} />
-										{t('logout')}
-									</MenuItem>
-								</Menu>
-							</>
-						) : (
-							<Box component={'div'} className={'auth-actions'}>
-								<Link href={'/account/join'}>
-									<button type="button" className={'btn-login'}>
-										{t('login')}
-									</button>
-								</Link>
-								<Link href={'/account/join?mode=signup'}>
-									<button type="button" className={'btn-start'}>
-										{t('startLearning')}
-									</button>
-								</Link>
-							</Box>
-						)}
+										<MenuItem
+											onClick={() => {
+												setMenuAnchor(null);
+												void router.push('/mypage?category=vocabulary');
+											}}
+										>
+											<MenuBookOutlinedIcon fontSize="small" sx={{ mr: 1.2 }} />
+											{t('words')}
+										</MenuItem>
+										{user.role === MemberRole.ADMIN && (
+											<MenuItem
+												onClick={() => {
+													setMenuAnchor(null);
+													void router.push('/_admin');
+												}}
+											>
+												<AdminPanelSettingsOutlinedIcon fontSize="small" sx={{ mr: 1.2 }} />
+												{t('admin')}
+											</MenuItem>
+										)}
+										<Divider />
+										<MenuItem onClick={() => void logoutHandler()} sx={{ color: '#ad282c' }}>
+											<LogoutIcon fontSize="small" sx={{ mr: 1.2 }} />
+											{t('logout')}
+										</MenuItem>
+									</Menu>
+								</>
+							) : (
+								<Box component={'div'} className={'auth-actions'}>
+									<Link href={'/account/join'}>
+										<button type="button" className={'btn-login'}>
+											{t('login')}
+										</button>
+									</Link>
+									<Link href={'/account/join?mode=signup'}>
+										<button type="button" className={'btn-start'}>
+											{t('startLearning')}
+										</button>
+									</Link>
+								</Box>
+							)}
+						</Box>
 					</Box>
-				</Box>
+				</Stack>
 			</Stack>
-		</Stack>
+		</>
 	);
 };
 

@@ -57,11 +57,13 @@ export function useAnswerQueue(attemptId: string, initial: Record<string, SavedA
 				if (!item) break;
 				queue.current.delete(item.questionId);
 				try {
-					await apolloClient.mutate({
+					const { data } = await apolloClient.mutate<{ saveAttemptAnswer: boolean }>({
 						mutation: SAVE_ATTEMPT_ANSWER,
 						variables: { input: item },
 					});
+					if (data?.saveAttemptAnswer !== true) throw new Error('Answer was not saved');
 				} catch {
+					if (attemptRef.current !== item.attemptId) continue;
 					if (!queue.current.has(item.questionId)) queue.current.set(item.questionId, item);
 					setFailed(true);
 					return false;

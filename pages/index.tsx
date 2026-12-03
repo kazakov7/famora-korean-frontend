@@ -1,7 +1,6 @@
 import type { NextPage } from 'next';
 import { Stack } from '@mui/material';
 import { serverSideTranslations } from 'next-i18next/serverSideTranslations';
-import useDeviceDetect from '../libs/hooks/useDeviceDetect';
 import withLayoutMain from '../libs/components/layout/LayoutHome';
 import ToolRibbon from '../libs/components/homepage/ToolRibbon';
 import CategoryTracks from '../libs/components/homepage/CategoryTracks';
@@ -17,20 +16,6 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const Home: NextPage = () => {
-	const device = useDeviceDetect();
-
-	if (device === 'mobile') {
-		return (
-			<Stack className={'mobile-page'}>
-				<ToolRibbon />
-				<CategoryTracks />
-				<DailyPracticeBanner />
-				<FeaturedExams />
-				<VocabularyCollections />
-				<TopLearners />
-			</Stack>
-		);
-	}
 
 	return (
 		<Stack className={'home-page'}>

@@ -1,9 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import type { ComponentType } from 'react';
+import type { Theme } from '@mui/material/styles';
 import { useRouter } from 'next/router';
 import Link from 'next/link';
 import { useReactiveVar } from '@apollo/client';
-import { AppBar, Avatar, Box, Divider, Drawer, IconButton, Menu, MenuItem, Stack, Toolbar, Typography } from '@mui/material';
+import { AppBar, Avatar, Box, Divider, Drawer, IconButton, Menu, MenuItem, Stack, Toolbar, Typography, useMediaQuery } from '@mui/material';
+import MenuIcon from '@mui/icons-material/Menu';
 import LogoutIcon from '@mui/icons-material/Logout';
 import HomeIcon from '@mui/icons-material/Home';
 import AdminMenuList from '../admin/AdminMenuList';
@@ -18,6 +20,8 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 		const router = useRouter();
 		const user = useReactiveVar(userVar);
 		const checking = useReactiveVar(authCheckingVar);
+		const desktop = useMediaQuery((theme: Theme) => theme.breakpoints.up('md'));
+		const [drawerOpen, setDrawerOpen] = useState(false);
 		const [anchorElUser, setAnchorElUser] = useState<null | HTMLElement>(null);
 
 		/** LIFECYCLES **/
@@ -31,6 +35,10 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 			}
 		}, [checking, router, user]);
 
+		useEffect(() => {
+			setDrawerOpen(false);
+		}, [desktop, router.asPath]);
+
 		if (checking || !user || user.role !== MemberRole.ADMIN) {
 			return null;
 		}
@@ -42,8 +50,7 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 						position="fixed"
 						elevation={0}
 						sx={{
-							width: `calc(100% - ${drawerWidth}px)`,
-							ml: `${drawerWidth}px`,
+							width: desktop ? `calc(100% - ${drawerWidth}px)` : '100%',
 							background: 'rgba(255, 255, 255, 0.62)',
 							backdropFilter: 'blur(20px)',
 							borderBottom: '1px solid rgba(255, 255, 255, 0.85)',
@@ -51,10 +58,17 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 						}}
 					>
 						<Toolbar sx={{ justifyContent: 'space-between' }}>
-							<Typography variant="subtitle1" fontWeight={700}>
-								FAMORA Korean · Admin Console
-							</Typography>
-							<Stack direction="row" spacing={1.5} alignItems="center">
+							<Stack direction="row" spacing={1} alignItems="center" sx={{ minWidth: 0 }}>
+								{!desktop && (
+									<IconButton onClick={() => setDrawerOpen(true)} aria-label="Open admin menu">
+										<MenuIcon />
+									</IconButton>
+								)}
+								<Typography variant="subtitle1" fontWeight={700} noWrap>
+									FAMORA Korean · Admin Console
+								</Typography>
+							</Stack>
+							<Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0 }}>
 								<Link href={'/'} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: 13, fontWeight: 600 }}>
 									<HomeIcon fontSize="small" />
 									Site
@@ -87,13 +101,16 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 					</AppBar>
 
 					<Drawer
-						variant="permanent"
+						variant={desktop ? 'permanent' : 'temporary'}
+						open={desktop || drawerOpen}
+						onClose={() => setDrawerOpen(false)}
 						anchor="left"
 						sx={{
-							width: drawerWidth,
+							width: desktop ? drawerWidth : 0,
 							flexShrink: 0,
 							'& .MuiDrawer-paper': {
 								width: drawerWidth,
+								maxWidth: '100vw',
 								boxSizing: 'border-box',
 								background: 'rgba(255, 255, 255, 0.65)',
 								backdropFilter: 'blur(22px)',
@@ -123,7 +140,7 @@ const withAdminLayout = (Component: ComponentType<any>) => {
 						<AdminMenuList />
 					</Drawer>
 
-					<Box component={'div'} id={'bunker'} sx={{ flexGrow: 1 }}>
+					<Box component={'div'} id={'bunker'} sx={{ flexGrow: 1, minWidth: 0 }}>
 						<Component {...props} />
 					</Box>
 				</Box>

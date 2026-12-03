@@ -32,13 +32,15 @@ interface ExamPlayerProps {
 const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 	const router = useRouter();
 	const { t } = useTranslation('common');
+	const topbarRef = useRef<HTMLDivElement | null>(null);
+	const workspaceRef = useRef<HTMLDivElement | null>(null);
 	const audioRef = useRef<AudioControlHandle | null>(null);
-	const [submitting, setSubmitting] = useState(false);
+	const [changingAttempt, setChangingAttempt] = useState(false);
 	const [vocabOpen, setVocabOpen] = useState(false);
 	const [vocabTerm, setVocabTerm] = useState('');
 
 	/** APOLLO REQUESTS **/
-	const { data, loading, refetch } = useQuery<{ getAttempt: AttemptView }>(GET_ATTEMPT, {
+	const { data, loading, error, refetch } = useQuery<{ getAttempt: AttemptView }>(GET_ATTEMPT, {
 		variables: { id: attemptId },
 		skip: !attemptId,
 		fetchPolicy: 'network-only',
@@ -149,43 +151,62 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 	const selectQuestionHandler = async (questionId: string) => {
 		await audioRef.current?.stop();
 		setActiveId(questionId);
+		const workspace = workspaceRef.current;
+		const topbar = topbarRef.current;
+		if (workspace && topbar) {
+			const stickyOffset = parseFloat(window.getComputedStyle(topbar).top) || 0;
+			window.scrollTo({
+				top: window.scrollY + workspace.getBoundingClientRect().top - stickyOffset - topbar.offsetHeight - 12,
+			});
+		}
 		void moveAttempt({ variables: { input: { attemptId, questionId } } }).catch(() => {});
 	};
 
 	const pauseHandler = async () => {
+		setChangingAttempt(true);
 		try {
 			await audioRef.current?.stop();
-			await flush();
+			if (!(await flush())) {
+				await sweetMixinErrorAlert(t('unsaved'));
+				return;
+			}
 			await pauseAttempt({ variables: { id: attemptId } });
 			await refetch();
 			await sweetTopSmallSuccessAlert(t('paused'));
 		} catch (err: any) {
 			await sweetMixinErrorAlert(extractGraphqlError(err, t('error')));
+		} finally {
+			setChangingAttempt(false);
 		}
 	};
 
 	const resumeHandler = async () => {
+		setChangingAttempt(true);
 		try {
 			await resumeAttempt({ variables: { id: attemptId } });
 			await refetch();
 		} catch (err: any) {
 			await sweetMixinErrorAlert(extractGraphqlError(err, t('error')));
+		} finally {
+			setChangingAttempt(false);
 		}
 	};
 
 	const submitHandler = async () => {
-		const confirmed = await sweetConfirmAlert(t('submitTitle'));
-		if (!confirmed) return;
+		setChangingAttempt(true);
 		try {
-			setSubmitting(true);
+			if (!(await sweetConfirmAlert(t('submitTitle')))) return;
 			await audioRef.current?.stop();
-			await flush();
+			if (!(await flush())) {
+				await sweetMixinErrorAlert(t('unsaved'));
+				return;
+			}
 			await submitAttempt({ variables: { id: attemptId } });
 			await router.push(`/mypage/attempt/${attemptId}`);
 		} catch (err: any) {
 			await sweetMixinErrorAlert(extractGraphqlError(err, t('error')));
 		} finally {
-			setSubmitting(false);
+			setChangingAttempt(false);
 		}
 	};
 
@@ -209,11 +230,28 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 		}
 	};
 
-	if (loading || !attempt) {
+	if (loading && !attempt) {
 		return (
 			<Stack className={'attempt-page'}>
 				<Stack className={'container'}>
 					<Skeleton variant="rounded" height={420} sx={{ borderRadius: '28px' }} />
+				</Stack>
+			</Stack>
+		);
+	}
+
+	if (!attempt) {
+		return (
+			<Stack className={'attempt-page'}>
+				<Stack className={'container'} direction="column">
+					<Stack className={'glass-card'} spacing={2} alignItems="center" sx={{ p: 3 }} role={error ? 'alert' : 'status'}>
+						<p>{t(error ? 'error' : 'unavailable')}</p>
+						{error && (
+							<button type="button" className={'glass-btn-soft'} onClick={() => void refetch().catch(() => {})}>
+								{t('retry')}
+							</button>
+						)}
+					</Stack>
 				</Stack>
 			</Stack>
 		);
@@ -225,10 +263,10 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 	return (
 		<Stack className={'attempt-page'}>
 			<Stack className={'container'} direction="column">
-				<Box component={'div'} className={'player-topbar'}>
+				<Box component={'div'} className={'player-topbar'} ref={topbarRef}>
 					<div className={'title-col'}>
 						<strong>{attempt.title}</strong>
-						<span>
+						<span role="status">
 							{attempt.variantLabel} · {saving ? t('saving') : failed ? t('unsaved') : t('saveState')}
 						</span>
 					</div>
@@ -239,19 +277,19 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 							{formatCountdown(remainingMs)}
 						</span>
 						{isPaused ? (
-							<button type="button" className={'glass-btn-primary'} style={{ height: 40 }} onClick={() => void resumeHandler()}>
+							<button type="button" className={'glass-btn-primary'} style={{ height: 40 }} disabled={changingAttempt} onClick={() => void resumeHandler()}>
 								<PlayCircleOutlineRoundedIcon fontSize="small" />
 								{t('resume')}
 							</button>
 						) : (
-							<button type="button" className={'glass-btn-soft'} style={{ height: 40 }} onClick={() => void pauseHandler()}>
+							<button type="button" className={'glass-btn-soft'} style={{ height: 40 }} disabled={changingAttempt} onClick={() => void pauseHandler()}>
 								<PauseCircleOutlineRoundedIcon fontSize="small" />
 								{t('pause')}
 							</button>
 						)}
 						<button
 							type="button"
-							disabled={submitting}
+							disabled={changingAttempt}
 							className={'glass-btn-primary'}
 							style={{ height: 40 }}
 							onClick={() => void submitHandler()}
@@ -270,6 +308,7 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 							type="button"
 							className={'glass-btn-primary'}
 							style={{ marginTop: 18 }}
+							disabled={changingAttempt}
 							onClick={() => void resumeHandler()}
 						>
 							{t('resume')}
@@ -278,7 +317,7 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 				) : (
 					<Box component={'div'} className={'player-layout'}>
 						{currentEntry && (
-							<Box component={'div'} className={'question-workspace'}>
+							<Box component={'div'} className={'question-workspace'} ref={workspaceRef}>
 								<div className={'section-banner'}>
 									<span>
 										{currentEntry.section.title || t(sectionKeys[currentEntry.section.kind])} · {t('question')}{' '}
@@ -335,6 +374,8 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 													key={choice.id}
 													type="button"
 													className={`choice-item ${selected ? 'selected' : ''}`}
+													disabled={changingAttempt}
+													aria-pressed={selected}
 													onClick={() =>
 														edit(
 															currentEntry.question.id,
@@ -344,10 +385,10 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 													}
 												>
 													<span className={'choice-index'}>{idx + 1}</span>
-													<div style={{ flex: 1 }}>
+													<div className={'choice-content'}>
 														{choice.text && <span>{choice.text}</span>}
 														{choice.imageUrl && (
-															<img src={choice.imageUrl} alt={`Option ${idx + 1}`} style={{ maxHeight: 140, borderRadius: 10 }} />
+															<img src={choice.imageUrl} alt={`Option ${idx + 1}`} />
 														)}
 													</div>
 												</button>
@@ -357,6 +398,7 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 								) : (
 									<textarea
 										className={'text-answer-area'}
+										disabled={changingAttempt}
 										value={activeAnswer?.text ?? ''}
 										placeholder={t('typeAnswer')}
 										onChange={(e) =>
@@ -369,7 +411,7 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 									<button
 										type="button"
 										className={'glass-btn-soft'}
-										disabled={currentEntry.index === 0}
+										disabled={changingAttempt || currentEntry.index === 0}
 										onClick={() => {
 											const prev = flatQuestions[currentEntry.index - 1];
 											if (prev) void selectQuestionHandler(prev.question.id);
@@ -380,7 +422,7 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 									<button
 										type="button"
 										className={'glass-btn-primary'}
-										disabled={currentEntry.index >= flatQuestions.length - 1}
+										disabled={changingAttempt || currentEntry.index >= flatQuestions.length - 1}
 										onClick={() => {
 											const next = flatQuestions[currentEntry.index + 1];
 											if (next) void selectQuestionHandler(next.question.id);
@@ -404,6 +446,8 @@ const ExamPlayer = ({ attemptId }: ExamPlayerProps) => {
 											key={item.question.id}
 											type="button"
 											className={`${isAnswered ? 'answered' : ''} ${isCurrent ? 'current' : ''}`}
+											disabled={changingAttempt}
+											aria-current={isCurrent ? 'step' : undefined}
 											onClick={() => void selectQuestionHandler(item.question.id)}
 										>
 											{item.index + 1}
