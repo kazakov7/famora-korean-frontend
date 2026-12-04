@@ -292,5 +292,18 @@
   "allCategories": "Barchasi",
   "adminDashboard": "Admin paneli",
   "saveWordFromQuestion": "Savoldan so‘z saqlash",
-  "backToExams": "Testlarga qaytish"
+  "backToExams": "Testlarga qaytish",
+  "subsections": "Kichik bo‘limlar",
+  "newSubsection": "Kichik bo‘lim qo‘shish",
+  "parentSection": "Ota bo‘lim",
+  "sectionOrder": "Ko‘rinish tartibi",
+  "attachExam": "Mavjud testni biriktirish",
+  "examAttached": "Biriktirilgan",
+  "detachExam": "Bo‘limdan ajratish",
+  "detachConfirm": "Test shu bo‘limdan ajratilsinmi?",
+  "noSectionTests": "Bu bo‘limga test biriktirilmagan.",
+  "sectionHiddenByParent": "Ota bo‘lim yashirilgan. Shu sababli bu bo‘lim saytda ko‘rinmaydi.",
+  "createAndEdit": "Yaratish va tahrirlash",
+  "backToSection": "Bo‘limga qaytish",
+  "examType": "Test turi"
 }

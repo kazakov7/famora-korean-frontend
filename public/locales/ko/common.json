@@ -292,5 +292,18 @@
   "allCategories": "전체",
   "adminDashboard": "관리자 패널",
   "saveWordFromQuestion": "문제에서 단어 저장",
-  "backToExams": "시험 목록으로"
+  "backToExams": "시험 목록으로",
+  "subsections": "하위 섹션",
+  "newSubsection": "하위 섹션 추가",
+  "parentSection": "상위 섹션",
+  "sectionOrder": "표시 순서",
+  "attachExam": "기존 시험 연결",
+  "examAttached": "연결됨",
+  "detachExam": "섹션에서 제거",
+  "detachConfirm": "이 시험을 섹션에서 제거할까요?",
+  "noSectionTests": "이 섹션에 연결된 시험이 없습니다.",
+  "sectionHiddenByParent": "상위 섹션이 숨겨져 이 섹션도 표시되지 않습니다.",
+  "createAndEdit": "만들고 편집",
+  "backToSection": "섹션으로 돌아가기",
+  "examType": "시험 유형"
 }

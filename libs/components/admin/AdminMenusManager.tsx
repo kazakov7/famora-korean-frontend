@@ -1,127 +1,213 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/router';
 import { useMutation, useQuery } from '@apollo/client';
 import { useTranslation } from 'next-i18next';
-import { Box, Checkbox, Chip, FormControlLabel, MenuItem, Select, Stack } from '@mui/material';
+import { Alert, Box, Breadcrumbs, Button, Chip, Stack, Typography } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import { GET_ADMIN_MENUS } from '../../../apollo/admin/query';
-import { DELETE_MENU, SAVE_MENU } from '../../../apollo/admin/mutation';
+import { DELETE_MENU } from '../../../apollo/admin/mutation';
+import { GET_NAVIGATION } from '../../../apollo/user/query';
+import { catalogExamKind, menuPath } from '../../catalog/menu-path';
 import type { Menu } from '../../types/catalog/menu';
 import { extractGraphqlError } from '../../utils';
-import { sweetConfirmAlert, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } from '../../sweetAlert';
+import { sweetConfirmAlert } from '../../sweetAlert';
+import AdminCreateExamDialog from './AdminCreateExamDialog';
+import AdminSectionDialog from './AdminSectionDialog';
+import AdminSectionExams from './AdminSectionExams';
 
-const AdminMenusManager = () => {
+type SectionAction = 'root' | 'child' | 'edit' | 'createExam' | 'attachExam';
+
+const sectionHref = (id: string) => `/_admin/menus?section=${encodeURIComponent(id)}`;
+
+export default function AdminMenusManager() {
 	const { t } = useTranslation('common');
-	const [name, setName] = useState('');
-	const [slug, setSlug] = useState('');
-	const [parentId, setParentId] = useState<string>('');
-	const [sortOrder, setSortOrder] = useState(0);
-	const [published, setPublished] = useState(true);
-
-	const { data, refetch } = useQuery<{ getAdminMenus: Menu[] }>(GET_ADMIN_MENUS, {
+	const router = useRouter();
+	const [action, setAction] = useState<SectionAction | null>(null);
+	const [error, setError] = useState('');
+	const {
+		data,
+		loading,
+		error: queryError,
+		refetch,
+	} = useQuery<{ getAdminMenus: Menu[] }>(GET_ADMIN_MENUS, {
 		fetchPolicy: 'cache-and-network',
 	});
-
-	const [saveMenu] = useMutation(SAVE_MENU);
-	const [deleteMenu] = useMutation(DELETE_MENU);
-
+	const [deleteMenu, { loading: deleting }] = useMutation(DELETE_MENU, { refetchQueries: [GET_NAVIGATION] });
 	const menus = data?.getAdminMenus ?? [];
+	const byId = new Map(menus.map((menu) => [menu.id, menu]));
+	const roots = menus.filter((menu) => !menu.parentId);
+	const selected =
+		(typeof router.query.section === 'string' && byId.get(router.query.section)) ||
+		roots.find((menu) => menu.systemKey === 'TOPIK') ||
+		roots[0];
+	const path = menuPath(byId, selected);
+	const kind = catalogExamKind(path[0]);
+	const children = selected ? menus.filter((menu) => menu.parentId === selected.id) : [];
+	const hiddenByAncestor = selected?.published && path.slice(0, -1).some((menu) => !menu.published);
+	const close = () => setAction(null);
 
-	const saveHandler = async () => {
+	const selectSection = async (id: string) => {
 		try {
-			await saveMenu({
-				variables: {
-					input: {
-						name: name.trim(),
-						slug: slug.trim().toLowerCase(),
-						parentId: parentId || null,
-						sortOrder: Number(sortOrder) || 0,
-						published,
-					},
-				},
-			});
-			setName('');
-			setSlug('');
+			await router.replace(sectionHref(id), undefined, { shallow: true, scroll: false });
 			await refetch();
-			await sweetTopSmallSuccessAlert(t('success'));
-		} catch (err: any) {
-			await sweetMixinErrorAlert(extractGraphqlError(err, t('error')));
+		} catch (err) {
+			setError(extractGraphqlError(err, t('error')));
 		}
 	};
 
 	const removeHandler = async (menu: Menu) => {
-		const ok = await sweetConfirmAlert(t('removeConfirm'));
-		if (!ok) return;
+		if (!(await sweetConfirmAlert(t('removeConfirm')))) return;
+		setError('');
 		try {
 			await deleteMenu({ variables: { id: menu.id } });
-			await refetch();
-		} catch (err: any) {
-			await sweetMixinErrorAlert(extractGraphqlError(err, t('error')));
+			await selectSection(menu.parentId ?? roots.find((root) => root.id !== menu.id)?.id ?? '');
+		} catch (err) {
+			setError(extractGraphqlError(err, t('error')));
 		}
 	};
 
 	return (
-		<Stack spacing={2.5}>
-			<Box component={'div'} className={'admin-panel'}>
-				<h2 style={{ fontSize: 22, fontWeight: 800 }}>{t('newMenu')}</h2>
-				<Stack direction="row" spacing={1.5} flexWrap="wrap" alignItems="center">
-					<input
-						type="text"
-						placeholder={t('title')}
-						value={name}
-						onChange={(e) => setName(e.target.value)}
-						style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid #cbd5e1' }}
-					/>
-					<input
-						type="text"
-						placeholder={t('slug')}
-						value={slug}
-						onChange={(e) => setSlug(e.target.value)}
-						style={{ padding: '10px 12px', borderRadius: 12, border: '1px solid #cbd5e1' }}
-					/>
-					<Select size="small" value={parentId} onChange={(e) => setParentId(e.target.value)} displayEmpty sx={{ minWidth: 160 }}>
-						<MenuItem value="">{t('root')}</MenuItem>
-						{menus.map((m) => (
-							<MenuItem key={m.id} value={m.id}>
-								{m.name}
-							</MenuItem>
-						))}
-					</Select>
-					<input
-						type="number"
-						value={sortOrder}
-						onChange={(e) => setSortOrder(Number(e.target.value))}
-						style={{ width: 80, padding: '10px 12px', borderRadius: 12, border: '1px solid #cbd5e1' }}
-					/>
-					<FormControlLabel control={<Checkbox checked={published} onChange={(e) => setPublished(e.target.checked)} />} label={t('visible')} />
-					<button type="button" className={'glass-btn-primary'} style={{ height: 40 }} onClick={() => void saveHandler()}>
-						{t('save')}
-					</button>
+		<Stack spacing={2.5} sx={{ overflowWrap: 'anywhere' }}>
+			<Stack className="admin-panel" spacing={2}>
+				<Stack direction="row" useFlexGap gap={1.5} flexWrap="wrap" alignItems="center" justifyContent="space-between">
+					<Typography component="h1" variant="h5" fontWeight={800}>
+						{t('sections')}
+					</Typography>
+					<Button startIcon={<AddIcon />} onClick={() => setAction('root')}>
+						{t('newMenu')}
+					</Button>
 				</Stack>
-			</Box>
-
-			<Box component={'div'} className={'admin-panel'}>
-				<h2 style={{ fontSize: 20, fontWeight: 800 }}>{t('menus')}</h2>
-				<Stack spacing={1.2}>
-					{menus.map((m) => (
-						<div key={m.id} className={'admin-row-card'}>
-							<div>
-								<strong>{m.name}</strong>
-								<span style={{ fontSize: 13, color: '#51645B', marginLeft: 8 }}>/{m.slug}</span>
-							</div>
-							<Stack direction="row" spacing={1} alignItems="center">
-								{m.systemKey && <Chip size="small" label={t('system')} />}
-								<Chip size="small" label={m.published ? t('visible') : t('hidden')} color={m.published ? 'success' : 'default'} />
-								{!m.systemKey && (
-									<button type="button" className={'glass-btn-soft'} style={{ height: 34, color: '#ad282c' }} onClick={() => void removeHandler(m)}>
-										{t('delete')}
-									</button>
-								)}
-							</Stack>
-						</div>
+				{(error || queryError) && (
+					<Alert severity="error">{error || extractGraphqlError(queryError, t('error'))}</Alert>
+				)}
+				{loading && !data && <p role="status">{t('loading')}</p>}
+				<Stack direction="row" useFlexGap gap={1} flexWrap="wrap">
+					{roots.map((root) => (
+						<Button
+							key={root.id}
+							component={Link}
+							href={sectionHref(root.id)}
+							shallow
+							scroll={false}
+							variant={path[0]?.id === root.id ? 'contained' : 'outlined'}
+							onClick={() => setError('')}
+						>
+							{root.name}
+						</Button>
 					))}
 				</Stack>
-			</Box>
+			</Stack>
+			{selected && (
+				<>
+					<Stack className="admin-panel" spacing={2}>
+						{path.length > 1 && (
+							<Breadcrumbs aria-label={t('sections')}>
+								{path.slice(0, -1).map((ancestor) => (
+									<Link key={ancestor.id} href={sectionHref(ancestor.id)} shallow scroll={false}>
+										{ancestor.name}
+									</Link>
+								))}
+								<span>{selected.name}</span>
+							</Breadcrumbs>
+						)}
+						<Stack direction="row" useFlexGap gap={1} flexWrap="wrap" alignItems="center">
+							<Typography component="h2" variant="h5" fontWeight={800}>
+								{selected.name}
+							</Typography>
+							<Chip
+								size="small"
+								label={t(!selected.published || hiddenByAncestor ? 'hidden' : 'visible')}
+								color={selected.published && !hiddenByAncestor ? 'success' : 'default'}
+							/>
+						</Stack>
+						{hiddenByAncestor && <Alert severity="info">{t('sectionHiddenByParent')}</Alert>}
+						<Stack direction="row" useFlexGap gap={1} flexWrap="wrap">
+							<Button variant="contained" startIcon={<AddIcon />} onClick={() => setAction('child')}>
+								{t('newSubsection')}
+							</Button>
+							{kind && (
+								<>
+									<Button variant="outlined" onClick={() => setAction('createExam')}>
+										{t('newExam')}
+									</Button>
+									<Button variant="outlined" onClick={() => setAction('attachExam')}>
+										{t('attachExam')}
+									</Button>
+								</>
+							)}
+							{!selected.systemKey && (
+								<>
+									<Button onClick={() => setAction('edit')}>{t('edit')}</Button>
+									<Button
+										color="error"
+										disabled={deleting || children.length > 0}
+										onClick={() => void removeHandler(selected)}
+									>
+										{t('delete')}
+									</Button>
+								</>
+							)}
+						</Stack>
+						{children.length > 0 && (
+							<Stack spacing={1}>
+								<Typography component="h3" fontWeight={700}>
+									{t('subsections')}
+								</Typography>
+								{children.map((child) => (
+									<Box
+										key={child.id}
+										component={Link}
+										href={sectionHref(child.id)}
+										shallow
+										scroll={false}
+										className="admin-row-card"
+									>
+										<strong>{child.name}</strong>
+										<Stack direction="row" spacing={1} alignItems="center">
+											{!child.published && <Chip size="small" label={t('hidden')} />}
+											<ChevronRightIcon />
+										</Stack>
+									</Box>
+								))}
+							</Stack>
+						)}
+					</Stack>
+					<AdminSectionExams
+						key={selected.id}
+						menu={selected}
+						kind={kind}
+						picking={action === 'attachExam'}
+						onClosePicker={close}
+					/>
+				</>
+			)}
+			{(action === 'root' || action === 'child' || action === 'edit') && (
+				<AdminSectionDialog
+					menu={action === 'edit' ? selected : undefined}
+					parent={action === 'child' ? selected : undefined}
+					menus={menus}
+					onClose={close}
+					onSaved={(menu) => {
+						close();
+						void selectSection(menu.id);
+					}}
+				/>
+			)}
+			{action === 'createExam' && selected && kind && (
+				<AdminCreateExamDialog
+					section={selected}
+					fixedKind={kind}
+					onClose={close}
+					onCreated={(exam) => {
+						close();
+						void router
+							.push({ pathname: '/_admin/exams/detail', query: { id: exam.id, menuId: selected.id } })
+							.catch((err) => setError(extractGraphqlError(err, t('error'))));
+					}}
+				/>
+			)}
 		</Stack>
 	);
-};
-
-export default AdminMenusManager;
+}

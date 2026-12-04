@@ -15,6 +15,7 @@ import {
 	SET_EXAM_MENU,
 	UPDATE_EXAM_DRAFT,
 } from '../../../apollo/admin/mutation';
+import { catalogExamKind, menuPath } from '../../catalog/menu-path';
 import { QuestionKind, SectionKind } from '../../enums/exam.enum';
 import type { Menu } from '../../types/catalog/menu';
 import type { AdminExam, AdminExamVersion } from '../../types/exam/exam';
@@ -23,9 +24,10 @@ import { sweetConfirmAlert, sweetMixinErrorAlert, sweetTopSmallSuccessAlert } fr
 
 interface AdminExamEditorProps {
 	examId: string;
+	sectionId?: string;
 }
 
-const AdminExamEditor = ({ examId }: AdminExamEditorProps) => {
+const AdminExamEditor = ({ examId, sectionId }: AdminExamEditorProps) => {
 	const { t } = useTranslation('common');
 	const [selectedVersionId, setSelectedVersionId] = useState<string>('');
 	const [title, setTitle] = useState('');
@@ -99,6 +101,11 @@ const AdminExamEditor = ({ examId }: AdminExamEditorProps) => {
 
 	const isPublished = Boolean(version?.publishedAt);
 	const menus = menusData?.getAdminMenus ?? [];
+	const byMenuId = new Map(menus.map((menu) => [menu.id, menu]));
+	const placements = menus.map((menu) => ({ menu, path: menuPath(byMenuId, menu) })).filter(({ menu, path }) => {
+		const kind = catalogExamKind(path[0]);
+		return !exam.menuIds.includes(menu.id) && (!kind || kind === exam.kind);
+	});
 
 	const saveDraftHeader = async () => {
 		if (!version) return;
@@ -230,10 +237,10 @@ const AdminExamEditor = ({ examId }: AdminExamEditorProps) => {
 	return (
 		<Stack spacing={2.5}>
 			<Box>
-				<Link href={'/_admin/exams'}>
+				<Link href={sectionId ? `/_admin/menus?section=${encodeURIComponent(sectionId)}` : '/_admin/exams'}>
 					<button type="button" className={'glass-btn-soft'} style={{ height: 38, padding: '0 14px' }}>
 						<ArrowBackIcon fontSize="small" />
-						{t('back')}
+						{t(sectionId ? 'backToSection' : 'back')}
 					</button>
 				</Link>
 			</Box>
@@ -301,11 +308,11 @@ const AdminExamEditor = ({ examId }: AdminExamEditorProps) => {
 				<h3 style={{ fontSize: 18 }}>{t('examMenus')}</h3>
 				<Stack direction="row" spacing={1} flexWrap="wrap">
 					{exam.menuIds.map((mId) => {
-						const menu = menus.find((m) => m.id === mId);
+						const path = menuPath(byMenuId, byMenuId.get(mId));
 						return (
 							<Chip
 								key={mId}
-								label={menu ? `${menu.name} (${menu.slug})` : mId}
+								label={path.map((part) => part.name).join(' / ') || mId}
 								onDelete={async () => {
 									await removeExamMenu({ variables: { examId: exam.id, menuId: mId } });
 									await refetchExam();
@@ -317,9 +324,9 @@ const AdminExamEditor = ({ examId }: AdminExamEditorProps) => {
 				<Stack direction="row" spacing={1} alignItems="center">
 					<Select size="small" value={menuToAdd} onChange={(e) => setMenuToAdd(e.target.value)} displayEmpty sx={{ minWidth: 220 }}>
 						<MenuItem value="">{t('choose')}</MenuItem>
-						{menus.map((m) => (
-							<MenuItem key={m.id} value={m.id}>
-								{m.name} ({m.slug})
+						{placements.map(({ menu, path }) => (
+							<MenuItem key={menu.id} value={menu.id}>
+								{path.map((part) => part.name).join(' / ')}
 							</MenuItem>
 						))}
 					</Select>

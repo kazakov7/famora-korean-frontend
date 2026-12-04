@@ -19,8 +19,8 @@ export const GET_ADMIN_MENUS = gql`
 `;
 
 export const GET_ADMIN_EXAMS = gql`
-	query GetAdminExams($page: PageInput!) {
-		getAdminExams(page: $page) {
+	query GetAdminExams($page: PageInput!, $filter: AdminExamFilterInput) {
+		getAdminExams(page: $page, filter: $filter) {
 			total
 			list {
 				id

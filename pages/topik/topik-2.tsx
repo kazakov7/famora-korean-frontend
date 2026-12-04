@@ -11,7 +11,7 @@ export const getStaticProps = async ({ locale }: any) => ({
 });
 
 const TopikTwoPage: NextPage = () => {
-	return <CatalogBoard initialMenuSlug="topik-2" fixedKind={ExamKind.OFFICIAL} showSubmenus={false} />;
+	return <CatalogBoard initialMenuSlug="topik" initialSubmenuSlug="topik-2" fixedKind={ExamKind.OFFICIAL} />;
 };
 
 export default withLayoutBasic(TopikTwoPage);

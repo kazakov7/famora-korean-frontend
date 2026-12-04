@@ -292,5 +292,18 @@
   "allCategories": "All",
   "adminDashboard": "Admin panel",
   "saveWordFromQuestion": "Save word from question",
-  "backToExams": "Back to exams"
+  "backToExams": "Back to exams",
+  "subsections": "Subsections",
+  "newSubsection": "Add subsection",
+  "parentSection": "Parent section",
+  "sectionOrder": "Display order",
+  "attachExam": "Attach existing exam",
+  "examAttached": "Attached",
+  "detachExam": "Remove from section",
+  "detachConfirm": "Remove this exam from the section?",
+  "noSectionTests": "This section has no linked exams.",
+  "sectionHiddenByParent": "This section is hidden because a parent section is hidden.",
+  "createAndEdit": "Create and edit",
+  "backToSection": "Back to section",
+  "examType": "Exam type"
 }

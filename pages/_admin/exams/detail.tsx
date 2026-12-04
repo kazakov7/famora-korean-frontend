@@ -13,7 +13,8 @@ export const getStaticProps = async ({ locale }: any) => ({
 const AdminExamDetailPage: NextPage = () => {
 	const router = useRouter();
 	const id = typeof router.query.id === 'string' ? router.query.id : '';
-	return <AdminExamEditor examId={id} />;
+	const menuId = typeof router.query.menuId === 'string' ? router.query.menuId : undefined;
+	return <AdminExamEditor examId={id} sectionId={menuId} />;
 };
 
 export default withAdminLayout(AdminExamDetailPage);
