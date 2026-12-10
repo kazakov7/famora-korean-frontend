@@ -71,6 +71,7 @@ const Top = () => {
 		{ label: t('vocabularyLibrary'), href: '/vocabulary', active: router.pathname.startsWith('/vocabulary') },
 		{ label: t('dailyPractice'), href: '/daily-practice', active: router.pathname.startsWith('/daily-practice') },
 		{ label: t('leaderboard'), href: '/leaderboard', active: router.pathname.startsWith('/leaderboard') },
+		{ label: 'Emilia AI', href: '/emilia', active: router.pathname === '/emilia' },
 	];
 
 	return (

@@ -1,0 +1,19 @@
+.card { width: min(700px, calc(100% - 24px)); margin: 100px auto 40px; border: 1px solid #cbdcd3; background: #fcfefd; color: #19382c; border-radius: 24px; overflow: hidden; box-shadow: 0 16px 60px #22463815; }
+.header { display: flex; align-items: center; gap: 18px; padding: 20px; background: #e3f4eb; }
+.header img { border-radius: 50%; }
+.header h1 { font-size: clamp(24px, 5vw, 36px); margin: 0; }
+.header p, .greeting { margin: 0; }
+.history { padding: 20px; height: clamp(220px, 44dvh, 540px); overflow-y: auto; }
+.history article { padding: 12px 16px; border-radius: 16px; width: fit-content; max-width: 95%; margin-top: 14px; }
+.history article p { white-space: pre-wrap; line-height: 1.55; overflow-wrap: anywhere; margin: 4px 0 0; }
+.history strong { font-size: .8rem; }
+.user { background: #dcf2e7; margin-left: auto; }
+.tutor { background: #f1eef9; }
+.topics, .form { display: flex; gap: 8px; padding: 12px 16px; }
+.topics { flex-wrap: wrap; border-top: 1px solid #dfebe5; }
+.card button { cursor: pointer; font: inherit; }
+.topics button { border: 1px solid #cbdfd3; background: #fff; color: #21543d; border-radius: 18px; padding: 6px 10px; font-size: .85rem; }
+.form { padding-top: 0; }
+.form input { padding: 12px; border: 1px solid #a5beaf; border-radius: 12px; font: inherit; min-width: 0; flex: 1; background: white; color: #19382c; }
+.form button { border-radius: 12px; padding: 8px 14px; background: #155b42; color: white; border: 0; }
+.card button:disabled { opacity: .55; cursor: default; }
