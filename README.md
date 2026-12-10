@@ -39,3 +39,11 @@ npm start
 ```
 
 Jonli Google va Telegram login, Gmail OTP va media yuklash backend xizmatlarining tegishli sozlamalariga bog‘liq. Testlar e’lon qilingach katalogda ko‘rinadi.
+
+## Emilia AI
+
+O‘quvchi menyusidan Emilia AI bandini tanlang yoki `/emilia` sahifasini oching. Model sozlanmaganida tayyor o‘zbekcha mini-darslar, misollar va mashq javoblari «Demo dars» belgisi bilan ishlaydi.
+
+Erkin suhbat uchun frontend serverida `OPENAI_API_KEY` va Responses API bilan ishlaydigan `EMILIA_OPENAI_MODEL` qiymatlarini belgilang va serverni qayta ishga tushiring. Kalit serverda qoladi. Modelga oxirgi to‘qqiztagacha xabar yuboriladi. Xizmat uzilib qolsa yoki bitta server jarayonida daqiqasiga 20 ta model chaqiruvi ishlatilsa, demo darslar ochiladi.
+
+[Instagram va YouTube uchun kadrlar va ovoz matnlari](docs/famora-video-uz.md)
